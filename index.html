@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard การจัดการขยะ</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f0f7 100%);
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+            font-size: 16px;
+            padding: 40px 30px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        
+        h2.section-title {
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 2000px;
+            margin: 0 auto;
+            background: white;
+            padding: 60px 80px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border-radius: 8px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 40px;
+            border-bottom: 3px solid #b8d4e8;
+        }
+        .header h1 {
+            color: #4a90a4;
+            font-size: 44px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        .header p {
+            font-size: 17px;
+            color: #666;
+            font-weight: 500;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 35px;
+            width: 100%;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 20px;
+            padding: 48px 40px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+            width: 100%;
+            min-width: 280px;
+            min-height: 360px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .kpi-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+        }
+        .kpi-card:first-child {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 6px solid #2196f3;
+        }
+        .kpi-card:first-child .kpi-value { font-size: 48px; color: #1a237e; font-weight: 800; }
+        .kpi-card:first-child .kpi-title { font-size: 19px; }
+        .kpi-card:nth-child(2) { 
+            background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%); 
+            border-left: 6px solid #26a69a; 
+        }
+        .kpi-card:nth-child(3) { 
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); 
+            border-left: 6px solid #ff9800; 
+        }
+        .kpi-title { 
+            font-size: 19px; 
+            color: #37474f; 
+            margin-bottom: 20px; 
+            font-weight: 600; 
+            line-height: 1.4;
+            min-height: 50px;
+        }
+        .kpi-value { 
+            font-size: 48px; 
+            font-weight: 800; 
+            color: #1a237e; 
+            margin-bottom: 15px; 
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .kpi-comparison {
+            font-size: 15px;
+            color: #616161;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding-top: 0;
+            border-top: none;
+            font-weight: 500;
+            flex-wrap: nowrap;
+            gap: 10px;
+        }
+        .comparison-value { font-weight: 700; color: #424242; font-size: 15px; }
+        .badge {
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 18px;
+        }
+        .badge.positive { 
+            background: linear-gradient(135deg, #66bb6a 0%, #81c784 100%); 
+            color: white; 
+        }
+        .badge.negative { 
+            background: linear-gradient(135deg, #ef5350 0%, #e57373 100%); 
+            color: white; 
+        }
+        .badge.neutral { 
+            background: linear-gradient(135deg, #9e9e9e 0%, #bdbdbd 100%); 
+            color: white; 
+        }
+        
+        .kpi-comparison {
+            position: relative;
+        }
+        .impact-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+            width: 100%;
+        }
+        .impact-card {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-radius: 20px;
+            padding: 32px 30px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+            border-left: 6px solid #66bb6a;
+            width: 100%;
+            min-width: 280px;
+            min-height: 280px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .impact-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+        }
+        .impact-card > div:first-child {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+        .impact-card > div:nth-child(2) {
+            font-size: 17px;
+            color: #37474f;
+            margin-bottom: 16px;
+            font-weight: 600;
+            line-height: 1.4;
+            min-height: 45px;
+        }
+        .impact-value { 
+            font-size: 44px; 
+            font-weight: 800; 
+            color: #1a237e; 
+            margin-bottom: 12px; 
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .impact-card > div:last-child {
+            font-size: 14px;
+            color: #616161;
+            font-weight: 500;
+        }
+        
+        /* Target Card Styles */
+        .target-card {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-radius: 20px;
+            padding: 32px 30px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+            border-left: 6px solid #66bb6a;
+            width: 100%;
+            min-width: 280px;
+            min-height: 280px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .target-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+        }
+        .target-icon {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+        .target-title {
+            font-size: 17px;
+            color: #37474f;
+            margin-bottom: 16px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .target-value {
+            font-size: 44px;
+            font-weight: 800;
+            color: #1a237e;
+            margin-bottom: 10px;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .target-subtitle {
+            font-size: 14px;
+            color: #616161;
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+        .target-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .target-current {
+            color: #424242;
+            font-weight: 600;
+        }
+        .target-badge {
+            background: #ef5350;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(239, 83, 80, 0.3);
+        }
+        .target-badge.positive {
+            background: #66bb6a;
+            box-shadow: 0 2px 6px rgba(102, 187, 106, 0.3);
+        }
+        .progress-bar-container {
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-top: 8px;
+            position: relative;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #66bb6a 0%, #81c784 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease, background 0.3s ease;
+            position: relative;
+            width: 100%;
+            min-width: 0;
+        }
+        .progress-bar.over-target {
+            background: linear-gradient(90deg, #ef5350 0%, #e57373 100%);
+        }
+        .progress-text {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .target-gap {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+        
+        /* New Progress Bar with Target Marker */
+        .progress-bar-container-target {
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            height: 24px;
+            overflow: visible;
+            margin-top: 12px;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+        }
+        .progress-bar-target {
+            background: linear-gradient(90deg, #66bb6a 0%, #81c784 100%);
+            height: 100%;
+            border-radius: 12px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            box-shadow: 0 2px 6px rgba(102, 187, 106, 0.3);
+        }
+        .progress-bar-target.over-target {
+            background: linear-gradient(90deg, #ef5350 0%, #e57373 100%);
+            box-shadow: 0 2px 6px rgba(239, 83, 80, 0.3);
+        }
+        .progress-text-target {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .target-badge-gap {
+            background: linear-gradient(135deg, #66bb6a 0%, #81c784 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(102, 187, 106, 0.3);
+        }
+        .target-badge-gap.over {
+            background: linear-gradient(135deg, #ef5350 0%, #e57373 100%);
+            box-shadow: 0 2px 6px rgba(239, 83, 80, 0.3);
+        }
+        .target-status {
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 12px;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+        .target-status:has(.good) {
+            background: rgba(102, 187, 106, 0.2);
+        }
+        .target-status:has(.bad) {
+            background: rgba(239, 83, 80, 0.2);
+        }
+        
+        /* KPI Card Progress Bar */
+        .progress-bar-container-kpi {
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            height: 24px;
+            overflow: hidden;
+            margin-top: auto;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+        }
+        .progress-bar-kpi {
+            background: linear-gradient(90deg, #66bb6a 0%, #81c784 100%);
+            height: 100%;
+            border-radius: 12px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            box-shadow: 0 2px 6px rgba(102, 187, 106, 0.3);
+        }
+        .progress-bar-kpi.over-target {
+            background: linear-gradient(90deg, #ef5350 0%, #e57373 100%);
+            box-shadow: 0 2px 6px rgba(239, 83, 80, 0.3);
+        }
+        .progress-text-kpi {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .waste-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .waste-table th {
+            background: linear-gradient(135deg, #b8d4e8 0%, #a8c5da 100%);
+            color: #2c5f6f;
+            padding: 22px 24px;
+            text-align: left;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .waste-table td { padding: 22px 24px; border-bottom: 1px solid #e0e0e0; font-size: 19px; }
+        .cfo-value { font-weight: 600; color: #2e7d32; font-size: 19px; }
+        
+        @media (max-width: 1200px) {
+            .container { padding: 32px 40px; }
+            .header h1 { font-size: 44px; }
+            .kpi-card { 
+                padding: 42px 36px;
+                min-height: 340px;
+            }
+            .impact-card, .target-card {
+                padding: 28px 26px;
+                min-height: 260px;
+            }
+            .kpi-value { font-size: 42px; }
+            .impact-value { font-size: 40px; }
+            .target-value { font-size: 40px; }
+            .kpi-card:first-child .kpi-value { font-size: 42px; }
+            .chart-container-cumulative { height: 420px; }
+            .chart-container-weekly { height: 460px; }
+            .impact-section { grid-template-columns: repeat(2, 1fr); }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .impact-section { grid-template-columns: 1fr; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            .kpi-card { 
+                min-height: auto;
+                padding: 36px 30px;
+            }
+            .impact-card, .target-card { 
+                min-height: auto;
+                padding: 28px 24px;
+            }
+        }
+        
+        input[type="date"], input[type="number"], select {
+            font-size: 18px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        input[type="date"]:focus, input[type="number"]:focus, select:focus {
+            outline: 2px solid #4a90a4;
+            border-color: #4a90a4;
+        }
+        
+        /* Font Size Control */
+        .font-control-panel {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3f2fd 100%);
+            border-radius: 12px;
+            padding: 20px 30px;
+            margin-top: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 3px solid #4a90a4;
+        }
+        .font-control-label {
+            font-size: 17px;
+            font-weight: 600;
+            color: #4a90a4;
+        }
+        .font-control-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .font-btn {
+            background: white;
+            border: 2px solid #4a90a4;
+            color: #4a90a4;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .font-btn:hover {
+            background: #4a90a4;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 164, 0.4);
+        }
+        .font-btn.active {
+            background: #4a90a4;
+            color: white;
+            box-shadow: 0 4px 12px rgba(74, 144, 164, 0.4);
+        }
+        
+        /* Font Size Variations */
+        body.font-small .kpi-title { font-size: 16px !important; }
+        body.font-small .impact-card > div:nth-child(2) { font-size: 16px !important; }
+        body.font-small .kpi-comparison { font-size: 15px !important; }
+        body.font-small .comparison-value { font-size: 15px !important; }
+        body.font-small .badge { font-size: 13px !important; }
+        
+        body.font-medium .kpi-title { font-size: 18px !important; }
+        body.font-medium .impact-card > div:nth-child(2) { font-size: 18px !important; }
+        body.font-medium .kpi-comparison { font-size: 17px !important; }
+        body.font-medium .comparison-value { font-size: 17px !important; }
+        body.font-medium .badge { font-size: 14px !important; }
+        
+        body.font-large .kpi-title { font-size: 21px !important; }
+        body.font-large .impact-card > div:nth-child(2) { font-size: 21px !important; }
+        body.font-large .kpi-value { font-size: 54px !important; }
+        body.font-large .impact-value { font-size: 50px !important; }
+        body.font-large .kpi-comparison { font-size: 19px !important; }
+        body.font-large .comparison-value { font-size: 19px !important; }
+        body.font-large .badge { font-size: 16px !important; padding: 8px 16px !important; }
+        .cfo-value { font-weight: 600; color: #2e7d32; }
+        .btn-add {
+            background: linear-gradient(135deg, #a8d5ba 0%, #81c784 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-add:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(129, 199, 132, 0.4);
+        }
+        .btn-delete { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border: none; 
+            padding: 10px 16px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .btn-delete:hover {
+            background: #f5c2c7;
+        }
+        .section-title { 
+            font-size: 26px; 
+            font-weight: 700; 
+            color: #4a90a4; 
+            margin-bottom: 0;
+            margin-top: 0;
+            display: inline-block;
+            width: auto;
+            clear: none;
+            padding: 12px 20px;
+            padding-left: 26px;
+            border-left: 6px solid #4a90a4;
+            position: relative;
+            cursor: move;
+            user-select: none;
+            background: rgba(74, 144, 164, 0.05);
+            border-radius: 8px;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .section-title:hover {
+            background: rgba(74, 144, 164, 0.1);
+            box-shadow: 0 4px 12px rgba(74, 144, 164, 0.2);
+        }
+        .section-title:active {
+            cursor: grabbing;
+            box-shadow: 0 6px 20px rgba(74, 144, 164, 0.3);
+        }
+        .waste-section { margin-bottom: 55px; width: 100%; }
+        .waste-table-container { background: #fafbfc; border-radius: 12px; padding: 38px; width: 100%; }
+        .chart-container-cumulative {
+            background: #fafbfc;
+            border-radius: 12px;
+            padding: 50px 60px;
+            height: 640px;
+            margin-bottom: 40px;
+            width: 100%;
+        }
+        .chart-container-cumulative canvas {
+            cursor: default;
+        }
+        .chart-container-cumulative canvas:active {
+            cursor: move;
+        }
+        .chart-container-weekly {
+            background: #fafbfc;
+            border-radius: 12px;
+            padding: 50px 60px;
+            height: 620px;
+            width: 100%;
+        }
+
+        /* Template Manager */
+        .template-panel {
+            background: linear-gradient(135deg, #fff8e1 0%, #fff3cd 100%);
+            border-radius: 14px;
+            padding: 24px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border-left: 6px solid #f9a825;
+        }
+        .template-panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f57f17;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .template-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .template-name-input {
+            flex: 1;
+            min-width: 200px;
+            font-size: 16px;
+            padding: 10px 16px;
+            border: 2px solid #f9a825;
+            border-radius: 8px;
+            background: white;
+            color: #333;
+        }
+        .template-name-input:focus {
+            outline: none;
+            border-color: #f57f17;
+            box-shadow: 0 0 0 3px rgba(249,168,37,0.2);
+        }
+        .btn-save-template {
+            background: linear-gradient(135deg, #f9a825 0%, #f57f17 100%);
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.2s;
+            box-shadow: 0 3px 10px rgba(245,127,23,0.35);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-save-template:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(245,127,23,0.5);
+        }
+        .template-list {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .template-item {
+            background: white;
+            border: 2px solid #ffe082;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.2s;
+        }
+        .template-item:hover {
+            border-color: #f9a825;
+            box-shadow: 0 4px 14px rgba(249,168,37,0.25);
+        }
+        .template-item-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #5d4037;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .template-item-date {
+            font-size: 12px;
+            color: #999;
+        }
+        .btn-load-template {
+            background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-load-template:hover { opacity: 0.88; }
+        .btn-del-template {
+            background: #ffebee;
+            color: #c62828;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+        .btn-del-template:hover { background: #ffcdd2; }
+        .template-empty {
+            color: #bbb;
+            font-size: 14px;
+            font-style: italic;
+        }
+        .template-toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #43a047 0%, #66bb6a 100%);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .template-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Dashboard Export Area -->
+        <div id="dashboard-export">
+        <div class="header">
+            <h1 contenteditable="true">📊 DASHBOARD การจัดการขยะ</h1>
+            <p contenteditable="true">โครงการธนาคารขยะและติดตามการเก็บขยะประจำสัปดาห์</p>
+        </div>
+
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title" contenteditable="true">น้ำหนักสะสม (YTD)</div>
+                <div class="kpi-value"><span contenteditable="true" id="totalWeight">1,174</span> <span contenteditable="true">กก.</span></div>
+                <div class="kpi-comparison">
+                    <span style="font-weight: 700;">
+                        <span contenteditable="true">ปีก่อน:</span> 
+                        <span class="comparison-value" contenteditable="true" id="lastYearTotal">1,004</span> 
+                        <span contenteditable="true">กก.</span>
+                    </span>
+                    <span class="badge negative" style="font-weight: 700;" id="ytdBadge">+170 กก. (+16.9%)</span>
+                </div>
+                <div class="progress-bar-container-kpi">
+                    <div class="progress-bar-kpi over-target" id="ytdProgressBar" style="width: 100%;">
+                        <span class="progress-text-kpi" id="ytdProgressText">117%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title" contenteditable="true">เฉลี่ยต่อเดือน (เดือนปัจจุบัน)</div>
+                <div class="kpi-value"><span contenteditable="true" id="avgWeight">98</span> <span contenteditable="true">กก./เดือน</span></div>
+                <div class="kpi-comparison">
+                    <span style="font-weight: 700;">
+                        <span contenteditable="true">ปีก่อน:</span> 
+                        <span class="comparison-value" contenteditable="true" id="lastYearAvg">84</span> 
+                        <span contenteditable="true">กก./เดือน</span>
+                    </span>
+                    <span class="badge negative" style="font-weight: 700;" id="avgBadge">+14 กก. (+16.7%)</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title" contenteditable="true">จำนวนครั้งเก็บขยะ</div>
+                <div class="kpi-value"><span contenteditable="true" id="totalCollections">12</span> <span contenteditable="true">ครั้ง</span></div>
+                <div class="kpi-comparison">
+                    <span style="font-weight: 700;">
+                        <span contenteditable="true">ปีก่อน:</span> 
+                        <span class="comparison-value" contenteditable="true">12</span> 
+                        <span contenteditable="true">ครั้ง</span>
+                    </span>
+                    <span class="badge neutral" style="font-weight: 700;">0 ครั้ง (0%)</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 25px; margin-bottom: 35px;">
+            <h2 class="section-title" contenteditable="true">🌱 ผลกระทบเชิงบวกและเป้าหมาย</h2>
+        </div>
+        <div class="impact-section">
+            <div class="impact-card">
+                <div>🌳</div>
+                <div contenteditable="true">Carbon Footprint ที่ลดได้</div>
+                <div class="impact-value"><span contenteditable="true" id="carbonReduction">51</span> kgCO₂e</div>
+                <div contenteditable="true">เทียบเท่าการปลูกต้นไม้ <span id="treeEquivalent">3</span> ต้น</div>
+            </div>
+            <div class="target-card">
+                <div class="target-icon">🎯</div>
+                <div class="target-title" contenteditable="true">เป้าหมายธนาคารขยะ</div>
+                <div class="target-value"><span contenteditable="true" id="targetWasteLimit">13,218</span> กก.</div>
+                <div class="target-subtitle" contenteditable="true">เป้าหมายสูงสุดที่ยอมรับได้</div>
+                <div class="target-info">
+                    <span class="target-current">ปัจจุบัน: <span id="currentYTD">22,990</span> กก.</span>
+                    <span class="target-badge-gap over" id="targetGapBadge">เกินเป้า 9,772 กก.</span>
+                </div>
+                <div class="progress-bar-container-target">
+                    <div class="progress-bar-target over-target" id="targetProgressBar" style="width: 100%;">
+                        <span class="progress-text-target" id="targetProgressText">174%</span>
+                    </div>
+                </div>
+                <div class="target-status" id="targetStatus" style="color: #ef5350;">🔴 เกินเป้าหมาย</div>
+            </div>
+            <div class="impact-card">
+                <div>💰</div>
+                <div contenteditable="true">Engagement Value</div>
+                <div class="impact-value">฿<span contenteditable="true" id="engagementValue">255</span></div>
+                <div contenteditable="true">มูลค่าการมีส่วนร่วม</div>
+            </div>
+        </div>
+
+        <div class="waste-section">
+            <div class="section-title" contenteditable="true">📋 รายการของเสียประจำสัปดาห์ปัจจุบัน</div>
+            <div class="waste-table-container">
+                <table class="waste-table" id="wasteTable">
+                    <thead>
+                        <tr>
+                            <th style="width:25%;" contenteditable="true">ประเภทของเสีย</th>
+                            <th style="width:15%;" contenteditable="true">น้ำหนัก (กก.)</th>
+                            <th style="width:15%;" contenteditable="true">มูลค่า (บาท)</th>
+                            <th style="width:18%;" contenteditable="true">CFO ที่ลดได้ (kgCO₂e)</th>
+                            <th style="width:20%;" contenteditable="true">หมายเหตุ</th>
+                            <th style="width:7%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="wasteTableBody">
+                        <tr>
+                            <td><span contenteditable="true" oninput="calculateWasteImpact()">ขวดพลาสติก</span></td>
+                            <td><span contenteditable="true" oninput="calculateWasteImpact()">25.5</span></td>
+                            <td><span contenteditable="true" oninput="calculateWasteImpact()">255</span></td>
+                            <td><span class="cfo-value" contenteditable="true" oninput="calculateWasteImpact()">51.0</span></td>
+                            <td><span contenteditable="true">PET, HDPE</span></td>
+                            <td><button class="btn-delete" onclick="deleteWasteRow(this)">ลบ</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="waste-section">
+            <div class="section-title" contenteditable="true">📈 กราฟการเก็บขยะรายสัปดาห์และรายเดือน</div>
+            
+            <div class="label-hint-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div style="color: #666; font-size: 13px; font-style: italic;">
+                    💡 คลิกลาก Label เพื่อย้ายตำแหน่ง
+                </div>
+                <button onclick="resetLabelPositions()" style="background: linear-gradient(135deg, #ffb74d 0%, #ffa726 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3); transition: transform 0.2s;">🔄 รีเซ็ต Label</button>
+            </div>
+            
+            <div class="chart-container-cumulative">
+                <canvas id="cumulativeChart"></canvas>
+            </div>
+            
+            <div class="chart-container-weekly">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+        </div>
+        </div>
+        <!-- End of Dashboard Export Area -->
+
+        <!-- Export Button -->
+        <div style="text-align: right; margin: 30px 0;">
+            <button id="exportDashboardBtn" onclick="exportDashboardImage()" style="
+                background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+                color: white;
+                border: none;
+                padding: 14px 28px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 16px;
+                font-weight: 600;
+                box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+                transition: all 0.3s;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(76, 175, 80, 0.6)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(76, 175, 80, 0.4)'">
+                <span style="font-size: 20px;">📤</span>
+                <span>Export dashboard image</span>
+            </button>
+        </div>
+
+        <div class="waste-section">
+            <div class="section-title" contenteditable="true">📅 ข้อมูลการเก็บขยะรายสัปดาห์</div>
+            <div class="waste-table-container">
+                <table class="waste-table">
+                    <thead>
+                        <tr>
+                            <th contenteditable="true">สัปดาห์ที่</th>
+                            <th contenteditable="true">วันที่</th>
+                            <th contenteditable="true">น้ำหนัก (กก.)</th>
+                            <th contenteditable="true">เดือน</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="weeklyTableBody"></tbody>
+                </table>
+                <button class="btn-add" onclick="addWeekRow()">+ เพิ่มสัปดาห์</button>
+                <button class="btn-add" onclick="updateChart()" style="background: linear-gradient(135deg, #83b4f4 0%, #64b5f6 100%); margin-left:10px;">🔄 อัพเดทกราฟ</button>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 32px; padding-top: 32px; border-top: 2px solid #e0e0e0;" class="add-waste-section">
+            <button class="btn-add" onclick="addWasteRow()" style="margin: 0; font-size: 18px; padding: 16px 32px;">+ เพิ่มรายการของเสีย</button>
+        </div>
+        
+        <!-- Template Manager Panel -->
+        <div class="template-panel">
+            <div class="template-panel-title">💾 จัดการเทมเพลต Dashboard</div>
+            <div class="template-controls">
+                <input type="text" class="template-name-input" id="templateNameInput" placeholder="ตั้งชื่อเทมเพลต เช่น สัปดาห์ที่ 12 มี.ค. 68..." />
+                <button class="btn-save-template" onclick="saveTemplate()">
+                    <span>💾</span><span>บันทึกเทมเพลต</span>
+                </button>
+            </div>
+            <div class="template-list" id="templateList">
+                <span class="template-empty">ยังไม่มีเทมเพลตที่บันทึกไว้</span>
+            </div>
+        </div>
+
+        <div class="font-control-panel">
+            <div class="font-control-label">
+                🔤 ขนาดตัวอักษร (หัวข้อการ์ด + ข้อมูลเปรียบเทียบ)
+            </div>
+            <div class="font-control-buttons">
+                <button class="font-btn" onclick="setFontSize('small')">S - เล็ก</button>
+                <button class="font-btn active" onclick="setFontSize('medium')">M - กลาง</button>
+                <button class="font-btn" onclick="setFontSize('large')">L - ใหญ่</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var cumulativeChart;
+        var weeklyChart;
+        var weeklyDataStore = [
+            { week: 1, date: '2025-01-05', weight: 85, month: 'ม.ค.' },
+            { week: 2, date: '2025-01-12', weight: 92, month: 'ม.ค.' },
+            { week: 3, date: '2025-01-19', weight: 88, month: 'ม.ค.' },
+            { week: 4, date: '2025-01-26', weight: 95, month: 'ม.ค.' },
+            { week: 5, date: '2025-02-02', weight: 102, month: 'ก.พ.' },
+            { week: 6, date: '2025-02-09', weight: 98, month: 'ก.พ.' },
+            { week: 7, date: '2025-02-16', weight: 105, month: 'ก.พ.' },
+            { week: 8, date: '2025-02-23', weight: 91, month: 'ก.พ.' },
+            { week: 9, date: '2025-03-02', weight: 108, month: 'มี.ค.' },
+            { week: 10, date: '2025-03-09', weight: 112, month: 'มี.ค.' },
+            { week: 11, date: '2025-03-16', weight: 95, month: 'มี.ค.' },
+            { week: 12, date: '2025-03-23', weight: 103, month: 'มี.ค.' }
+        ];
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function generateWeeklyTable() {
+            var tbody = document.getElementById('weeklyTableBody');
+            tbody.innerHTML = '';
+            weeklyDataStore.forEach(function(item, index) {
+                var row = tbody.insertRow();
+                var monthOptions = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+                var selectHTML = '<select onchange="updateWeekData(' + index + ', \'month\', this.value)">';
+                monthOptions.forEach(function(m) {
+                    selectHTML += '<option value="' + m + '"' + (item.month === m ? ' selected' : '') + '>' + m + '</option>';
+                });
+                selectHTML += '</select>';
+                
+                row.innerHTML = '<td>' + item.week + '</td>' +
+                    '<td><input type="date" value="' + item.date + '" onchange="updateWeekData(' + index + ', \'date\', this.value)"></td>' +
+                    '<td><input type="number" value="' + item.weight + '" onchange="updateWeekData(' + index + ', \'weight\', parseFloat(this.value))"></td>' +
+                    '<td>' + selectHTML + '</td>' +
+                    '<td><button class="btn-delete" onclick="deleteWeekRow(' + index + ')">ลบ</button></td>';
+            });
+        }
+
+        function updateWeekData(index, field, value) {
+            weeklyDataStore[index][field] = value;
+            localStorage.setItem('weeklyDataStore', JSON.stringify(weeklyDataStore));
+        }
+
+        function addWeekRow() {
+            var lastWeek = weeklyDataStore[weeklyDataStore.length - 1];
+            weeklyDataStore.push({
+                week: lastWeek ? lastWeek.week + 1 : 1,
+                date: new Date().toISOString().split('T')[0],
+                weight: 0,
+                month: 'ม.ค.'
+            });
+            generateWeeklyTable();
+        }
+
+        function deleteWeekRow(index) {
+            if (confirm('ต้องการลบสัปดาห์นี้หรือไม่?')) {
+                weeklyDataStore.splice(index, 1);
+                generateWeeklyTable();
+                updateChart();
+            }
+        }
+
+        function updateChart() {
+            var monthlyGroups = {};
+            weeklyDataStore.forEach(function(item) {
+                if (!monthlyGroups[item.month]) monthlyGroups[item.month] = [];
+                monthlyGroups[item.month].push(item);
+            });
+
+            var monthlyData = {};
+            Object.keys(monthlyGroups).forEach(function(month) {
+                monthlyData[month] = monthlyGroups[month].reduce(function(sum, week) { return sum + week.weight; }, 0);
+            });
+
+            var weeklyLabels = [];
+            var weeklyWeights = [];
+            var weekColors = [];
+            var cumulativeLabels = [];
+            var cumulativeData = [];
+            var monthlyInfo = [];
+            
+            var currentMonthStart = 0;
+
+            weeklyDataStore.forEach(function(item, index) {
+                var isFirstWeekOfMonth = index === 0 || weeklyDataStore[index - 1].month !== item.month;
+                var isLastWeekOfMonth = index === weeklyDataStore.length - 1 || 
+                                         (index < weeklyDataStore.length - 1 && weeklyDataStore[index + 1].month !== item.month);
+                
+                if (isFirstWeekOfMonth) {
+                    currentMonthStart = index;
+                }
+
+                weeklyLabels.push('');
+                weeklyWeights.push(item.weight);
+                weekColors.push(item.weight > 250 ? 'rgba(239, 83, 80, 0.85)' : 'rgba(66, 165, 245, 0.85)');
+
+                if (isLastWeekOfMonth) {
+                    // Use monthly total instead of cumulative sum
+                    var monthlyTotal = monthlyData[item.month];
+                    
+                    var monthNames = {
+                        'ม.ค.': 'JAN', 'ก.พ.': 'FEB', 'มี.ค.': 'MAR', 
+                        'เม.ย.': 'APR', 'พ.ค.': 'MAY', 'มิ.ย.': 'JUN',
+                        'ก.ค.': 'JUL', 'ส.ค.': 'AUG', 'ก.ย.': 'SEP',
+                        'ต.ค.': 'OCT', 'พ.ย.': 'NOV', 'ธ.ค.': 'DEC'
+                    };
+                    
+                    monthlyInfo.push({
+                        startIndex: currentMonthStart,
+                        endIndex: index,
+                        total: monthlyTotal,
+                        cumulative: monthlyTotal,
+                        month: item.month,
+                        monthLabel: monthNames[item.month] || item.month
+                    });
+                    
+                    cumulativeLabels.push(monthNames[item.month] || item.month);
+                    cumulativeData.push(monthlyTotal);
+                }
+            });
+
+            var ctx1 = document.getElementById('cumulativeChart').getContext('2d');
+            if (cumulativeChart) cumulativeChart.destroy();
+
+            var labelPositions = {};
+            var draggedLabel = null;
+            var dragOffset = { x: 0, y: 0 };
+            
+            function loadLabelPositions() {
+                var saved = localStorage.getItem('cumulativeLabelPositions');
+                if (saved) {
+                    try {
+                        labelPositions = JSON.parse(saved);
+                    } catch (e) {
+                        labelPositions = {};
+                    }
+                }
+            }
+            
+            function saveLabelPositions() {
+                localStorage.setItem('cumulativeLabelPositions', JSON.stringify(labelPositions));
+            }
+            
+            loadLabelPositions();
+
+            var labelPlugin = {
+                id: 'customLabels',
+                afterDatasetsDraw: function(chart) {
+                    var ctx = chart.ctx;
+                    var meta = chart.getDatasetMeta(0);
+                    var chartArea = chart.chartArea;
+                    
+                    meta.data.forEach(function(point, index) {
+                        var value = chart.data.datasets[0].data[index];
+                        var x = point.x;
+                        var y = point.y;
+                        
+                        var text = value.toLocaleString() + ' กก.';
+                        ctx.font = 'bold 13px sans-serif';
+                        var textWidth = ctx.measureText(text).width;
+                        var padding = 8;
+                        var boxWidth = textWidth + padding * 2;
+                        var boxHeight = 30;
+                        
+                        var labelKey = 'label_' + index;
+                        
+                        if (!labelPositions[labelKey]) {
+                            var tier = index % 3;
+                            var defaultY;
+                            if (tier === 0) {
+                                defaultY = y - 50;
+                            } else if (tier === 1) {
+                                defaultY = y - 110;
+                            } else {
+                                defaultY = y - 170;
+                            }
+                            
+                            labelPositions[labelKey] = {
+                                x: x,
+                                y: defaultY,
+                                width: boxWidth,
+                                height: boxHeight
+                            };
+                        }
+                        
+                        var labelX = labelPositions[labelKey].x;
+                        var labelY = labelPositions[labelKey].y;
+                        
+                        labelPositions[labelKey].width = boxWidth;
+                        labelPositions[labelKey].height = boxHeight;
+                        labelPositions[labelKey].pointX = x;
+                        labelPositions[labelKey].pointY = y;
+                        
+                        var boxX = labelX - boxWidth / 2;
+                        
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(255, 179, 71, 0.3)';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([2, 2]);
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - 18);
+                        ctx.lineTo(labelX, labelY + boxHeight + 3);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.restore();
+                        
+                        ctx.save();
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
+                        ctx.shadowBlur = 8;
+                        ctx.shadowOffsetY = 2;
+                        
+                        var isHovering = draggedLabel === labelKey;
+                        ctx.fillStyle = isHovering ? 'rgba(255, 240, 220, 0.98)' : 'rgba(255, 255, 255, 0.98)';
+                        ctx.strokeStyle = isHovering ? '#FF9F3D' : '#FFB347';
+                        ctx.lineWidth = isHovering ? 3 : 2;
+                        ctx.cursor = 'move';
+                        
+                        drawRoundedRect(ctx, boxX, labelY, boxWidth, boxHeight, 7);
+                        ctx.fill();
+                        ctx.stroke();
+                        
+                        ctx.shadowColor = 'transparent';
+                        ctx.fillStyle = '#FF8C42';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.font = 'bold 13px sans-serif';
+                        ctx.fillText(text, labelX, labelY + boxHeight / 2);
+                        ctx.restore();
+                    });
+                }
+            };
+            
+            var canvas1 = document.getElementById('cumulativeChart');
+            
+            // Plugin for data labels on line chart
+            var lineDataLabelsPlugin = {
+                id: 'lineDataLabels',
+                afterDatasetsDraw: function(chart) {
+                    var ctx = chart.ctx;
+                    chart.data.datasets.forEach(function(dataset, i) {
+                        var meta = chart.getDatasetMeta(i);
+                        if (!meta.hidden) {
+                            meta.data.forEach(function(element, index) {
+                                var data = dataset.data[index];
+                                
+                                // แสดงเฉพาะค่าที่ไม่เป็น 0 และมีค่า
+                                if (!data || data === 0) return;
+                                
+                                var x = element.x;
+                                var y = element.y;
+                                var text = data.toLocaleString(); // ไม่มีหน่วย
+                                
+                                ctx.save();
+                                ctx.font = 'bold 16px sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                
+                                // วาดข้อความสีขาว (อยู่ในจุด)
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillText(text, x, y);
+                                ctx.restore();
+                            });
+                        }
+                    });
+                }
+            };
+
+            canvas1.addEventListener('mousedown', function(e) {
+                var rect = canvas1.getBoundingClientRect();
+                var mouseX = e.clientX - rect.left;
+                var mouseY = e.clientY - rect.top;
+                
+                for (var key in labelPositions) {
+                    var label = labelPositions[key];
+                    var boxX = label.x - label.width / 2;
+                    var boxY = label.y;
+                    
+                    if (mouseX >= boxX && mouseX <= boxX + label.width &&
+                        mouseY >= boxY && mouseY <= boxY + label.height) {
+                        draggedLabel = key;
+                        dragOffset.x = mouseX - label.x;
+                        dragOffset.y = mouseY - label.y;
+                        canvas1.style.cursor = 'move';
+                        break;
+                    }
+                }
+            });
+            
+            canvas1.addEventListener('mousemove', function(e) {
+                var rect = canvas1.getBoundingClientRect();
+                var mouseX = e.clientX - rect.left;
+                var mouseY = e.clientY - rect.top;
+                
+                if (draggedLabel) {
+                    labelPositions[draggedLabel].x = mouseX - dragOffset.x;
+                    labelPositions[draggedLabel].y = mouseY - dragOffset.y;
+                    cumulativeChart.update('none');
+                } else {
+                    var isOverLabel = false;
+                    for (var key in labelPositions) {
+                        var label = labelPositions[key];
+                        var boxX = label.x - label.width / 2;
+                        var boxY = label.y;
+                        
+                        if (mouseX >= boxX && mouseX <= boxX + label.width &&
+                            mouseY >= boxY && mouseY <= boxY + label.height) {
+                            isOverLabel = true;
+                            break;
+                        }
+                    }
+                    canvas1.style.cursor = isOverLabel ? 'move' : 'default';
+                }
+            });
+            
+            canvas1.addEventListener('mouseup', function(e) {
+                if (draggedLabel) {
+                    saveLabelPositions();
+                    draggedLabel = null;
+                    canvas1.style.cursor = 'default';
+                    cumulativeChart.update('none');
+                }
+            });
+            
+            canvas1.addEventListener('mouseleave', function(e) {
+                if (draggedLabel) {
+                    saveLabelPositions();
+                    draggedLabel = null;
+                    canvas1.style.cursor = 'default';
+                }
+            });
+
+            cumulativeChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: cumulativeLabels,
+                    datasets: [{
+                        label: 'น้ำหนักรวมรายเดือน (กก.)',
+                        data: cumulativeData,
+                        borderColor: '#FFB347',
+                        backgroundColor: 'rgba(255, 179, 71, 0.12)',
+                        borderWidth: 4,
+                        pointRadius: 18,
+                        pointBackgroundColor: '#FFB347',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 4,
+                        pointHoverRadius: 20,
+                        pointHoverBorderWidth: 5,
+                        tension: 0.42,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: { top: 50, bottom: 25, left: 50, right: 70 }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'กราฟน้ำหนักรวมรายเดือน',
+                            font: { size: 28, weight: '700', family: "'Segoe UI', sans-serif" },
+                            color: '#243A73',
+                            padding: { top: 20, bottom: 35 }
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                padding: 28,
+                                font: { size: 17, weight: '600' },
+                                usePointStyle: true,
+                                pointStyleWidth: 18,
+                                color: '#666'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(36, 58, 115, 0.95)',
+                            padding: 18,
+                            titleFont: { size: 17, weight: 'bold' },
+                            bodyFont: { size: 16 },
+                            borderColor: '#FFB347',
+                            borderWidth: 2,
+                            cornerRadius: 8,
+                            displayColors: true,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'น้ำหนักรวม: ' + context.parsed.y.toLocaleString() + ' กก.';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'น้ำหนักรวมรายเดือน (กก.)',
+                                font: { size: 17, weight: '700', family: "'Segoe UI', sans-serif" },
+                                color: '#666',
+                                padding: { top: 10, bottom: 10 }
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString() + ' กก.';
+                                },
+                                font: { size: 15, weight: '600' },
+                                color: '#666',
+                                padding: 12
+                            },
+                            grid: {
+                                color: '#E8ECF4',
+                                lineWidth: 1,
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { size: 17, weight: '700', family: "'Segoe UI', sans-serif" },
+                                color: '#243A73',
+                                padding: 12
+                            },
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        intersect: false
+                    }
+                },
+                plugins: [labelPlugin, lineDataLabelsPlugin]
+            });
+            
+            // Make chart accessible globally for export function
+            window.cumulativeChart = cumulativeChart;
+
+            var backgroundPlugin = {
+                id: 'weeklyBackground',
+                beforeDatasetsDraw: function(chart) {
+                    var ctx = chart.ctx;
+                    var chartArea = chart.chartArea;
+                    var scales = chart.scales;
+                    
+                    monthlyInfo.forEach(function(info, idx) {
+                        var xStart = scales.x.getPixelForValue(info.startIndex);
+                        var xEnd = scales.x.getPixelForValue(info.endIndex);
+                        var xCenter = (xStart + xEnd) / 2;
+                        var barWidth = scales.x.getPixelForValue(1) - scales.x.getPixelForValue(0);
+                        var width = (xEnd - xStart) + barWidth;
+                        
+                        ctx.save();
+                        ctx.fillStyle = idx % 2 === 0 ? 'rgba(187, 222, 251, 0.15)' : 'rgba(227, 242, 253, 0.15)';
+                        ctx.fillRect(xCenter - width/2, chartArea.top, width, chartArea.bottom - chartArea.top);
+                        
+                        ctx.fillStyle = '#1a237e';
+                        ctx.font = 'bold 22px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(info.monthLabel, xCenter, chartArea.bottom + 32);
+                        ctx.restore();
+                    });
+                }
+            };
+            
+            var thresholdPlugin = {
+                id: 'thresholdLine',
+                afterDatasetsDraw: function(chart) {
+                    var ctx = chart.ctx;
+                    var chartArea = chart.chartArea;
+                    var yScale = chart.scales.y;
+                    
+                    var yPosition = yScale.getPixelForValue(250);
+                    
+                    ctx.save();
+                    
+                    var labelX = chartArea.right + 45;
+                    var labelY = yPosition;
+                    var circleRadius = 35;
+                    
+                    ctx.strokeStyle = 'rgba(239, 83, 80, 0.4)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([8, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(chartArea.left, yPosition);
+                    ctx.lineTo(labelX - circleRadius - 5, yPosition);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    
+                    var arrowX = labelX - circleRadius - 5;
+                    var arrowSize = 8;
+                    ctx.fillStyle = 'rgba(239, 83, 80, 0.6)';
+                    ctx.beginPath();
+                    ctx.moveTo(arrowX, yPosition);
+                    ctx.lineTo(arrowX - arrowSize, yPosition - arrowSize);
+                    ctx.lineTo(arrowX - arrowSize, yPosition + arrowSize);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.shadowColor = 'rgba(239, 83, 80, 0.3)';
+                    ctx.shadowBlur = 12;
+                    ctx.shadowOffsetX = 2;
+                    ctx.shadowOffsetY = 2;
+                    
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
+                    ctx.strokeStyle = '#ef5350';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(labelX, labelY, circleRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    ctx.shadowColor = 'transparent';
+                    
+                    ctx.fillStyle = '#ef5350';
+                    ctx.font = 'bold 16px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('250', labelX, labelY - 6);
+                    
+                    ctx.font = 'bold 13px sans-serif';
+                    ctx.fillText('กก.', labelX, labelY + 9);
+                    
+                    ctx.restore();
+                }
+            };
+
+            // Plugin for data labels on bars
+            var barDataLabelsPlugin = {
+                id: 'barDataLabels',
+                afterDatasetsDraw: function(chart) {
+                    var ctx = chart.ctx;
+                    chart.data.datasets.forEach(function(dataset, i) {
+                        var meta = chart.getDatasetMeta(i);
+                        if (!meta.hidden) {
+                            meta.data.forEach(function(element, index) {
+                                var data = dataset.data[index];
+                                
+                                // แสดงเฉพาะค่าที่ไม่เป็น 0 และมีค่า
+                                if (!data || data === 0) return;
+                                
+                                var x = element.x;
+                                var y = element.y;
+                                var barHeight = element.height;
+                                var text = data.toLocaleString(); // ไม่มีหน่วย
+                                
+                                ctx.save();
+                                ctx.font = 'bold 16px sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                
+                                // วาดข้อความสีขาว (อยู่ตรงกลางแท่ง)
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillText(text, x, y + barHeight / 2);
+                                ctx.restore();
+                            });
+                        }
+                    });
+                }
+            };
+
+            var ctx2 = document.getElementById('weeklyChart').getContext('2d');
+            if (weeklyChart) weeklyChart.destroy();
+
+            weeklyChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: weeklyLabels,
+                    datasets: [{
+                        label: 'น้ำหนักรายสัปดาห์ (กก.)',
+                        data: weeklyWeights,
+                        backgroundColor: weekColors,
+                        borderWidth: 0,
+                        borderRadius: 6,
+                        barPercentage: 0.75,
+                        categoryPercentage: 0.95
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: { top: 20, bottom: 50, left: 20, right: 105 }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'กราฟน้ำหนักขยะรายสัปดาห์',
+                            font: { size: 32, weight: 'bold' },
+                            color: '#1a237e',
+                            padding: { top: 20, bottom: 35 }
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                padding: 28,
+                                font: { size: 18, weight: '600' },
+                                usePointStyle: true,
+                                pointStyleWidth: 18,
+                                generateLabels: function() {
+                                    return [
+                                        { text: 'สัปดาห์ปกติ (≤250 กก.)', fillStyle: 'rgba(66, 165, 245, 0.85)', pointStyle: 'rect' },
+                                        { text: 'สัปดาห์เกินเป้า (>250 กก.)', fillStyle: 'rgba(239, 83, 80, 0.85)', pointStyle: 'rect' }
+                                    ];
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(33, 33, 33, 0.95)',
+                            padding: 18,
+                            titleFont: { size: 18, weight: 'bold' },
+                            bodyFont: { size: 17 },
+                            callbacks: {
+                                title: function(context) {
+                                    var idx = context[0].dataIndex;
+                                    if (weeklyDataStore[idx]) {
+                                        return weeklyDataStore[idx].month + ' - สัปดาห์ที่ ' + weeklyDataStore[idx].week;
+                                    }
+                                    return '';
+                                },
+                                label: function(context) {
+                                    return 'น้ำหนัก: ' + context.parsed.y.toLocaleString() + ' กก.';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'น้ำหนักรายสัปดาห์ (กก.)',
+                                font: { size: 18, weight: 'bold' },
+                                color: '#37474f',
+                                padding: { top: 10, bottom: 10 }
+                            },
+                            ticks: {
+                                callback: function(value, index, ticks) {
+                                    if (value === 250) {
+                                        return value.toLocaleString() + ' กก.';
+                                    }
+                                    return value.toLocaleString() + ' กก.';
+                                },
+                                font: function(context) {
+                                    var value = context.tick && context.tick.value;
+                                    if (value === 250) {
+                                        return { size: 17, weight: 'bold' };
+                                    }
+                                    return { size: 16, weight: '500' };
+                                },
+                                color: function(context) {
+                                    var value = context.tick && context.tick.value;
+                                    if (value === 250) {
+                                        return '#ef5350';
+                                    }
+                                    return '#546e7a';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)',
+                                lineWidth: 1
+                            }
+                        },
+                        x: {
+                            ticks: { display: false }
+                        }
+                    }
+                },
+                plugins: [backgroundPlugin, thresholdPlugin, barDataLabelsPlugin]
+            });
+            
+            // Make chart accessible globally for export function
+            window.weeklyChart = weeklyChart;
+
+            updateKPIs();
+        }
+
+        function updateKPIs() {
+            var total = weeklyDataStore.reduce(function(sum, item) { return sum + item.weight; }, 0);
+            document.getElementById('totalWeight').textContent = total.toLocaleString('en-US', {maximumFractionDigits: 0});
+            document.getElementById('totalCollections').textContent = weeklyDataStore.length;
+            
+            // Calculate monthly average for current month
+            var currentMonth = weeklyDataStore.length > 0 ? weeklyDataStore[weeklyDataStore.length - 1].month : '';
+            var currentMonthData = weeklyDataStore.filter(function(item) { return item.month === currentMonth; });
+            var currentMonthTotal = currentMonthData.reduce(function(sum, item) { return sum + item.weight; }, 0);
+            var monthlyAvg = currentMonthData.length > 0 ? currentMonthTotal / currentMonthData.length : 0;
+            
+            document.getElementById('avgWeight').textContent = monthlyAvg.toLocaleString('en-US', {maximumFractionDigits: 0});
+            
+            // Update target card after DOM is ready
+            setTimeout(function() {
+                updateTargetCard();
+            }, 100);
+            
+            // Recalculate comparisons
+            updateComparisons();
+        }
+        
+        function updateTargetCard() {
+            // Get current waste from totalWeight
+            var currentWaste = parseFloat(document.getElementById('totalWeight').textContent.replace(/,/g, '')) || 1174;
+            
+            // Get target waste limit from DOM (editable)
+            var targetWasteLimitEl = document.getElementById('targetWasteLimit');
+            var targetWasteLimit = parseFloat(targetWasteLimitEl.textContent.replace(/,/g, ''));
+            
+            // If no valid target, use default (13,218 kg)
+            if (isNaN(targetWasteLimit) || targetWasteLimit === 0) {
+                targetWasteLimit = 13218; // Default target
+                targetWasteLimitEl.textContent = targetWasteLimit.toLocaleString('en-US');
+            }
+            
+            // Calculate gap from target
+            var gap = currentWaste - targetWasteLimit;
+            var isOverTarget = gap > 0;
+            
+            // Calculate progress percentage
+            var progressPercent = targetWasteLimit > 0 ? (currentWaste / targetWasteLimit) * 100 : 0;
+            progressPercent = Math.min(progressPercent, 100); // Cap at 100%
+            
+            // Update current YTD value
+            var currentYTDEl = document.getElementById('currentYTD');
+            currentYTDEl.textContent = currentWaste.toLocaleString('en-US');
+            
+            // Update gap badge
+            var gapBadge = document.getElementById('targetGapBadge');
+            if (gapBadge) {
+                if (isOverTarget) {
+                    gapBadge.className = 'target-badge-gap over';
+                    gapBadge.innerHTML = 'เกินเป้า ' + Math.abs(gap).toLocaleString('en-US') + ' กก.';
+                } else {
+                    gapBadge.className = 'target-badge-gap positive';
+                    gapBadge.innerHTML = 'ต่ำกว่าเป้า ' + Math.abs(gap).toLocaleString('en-US') + ' กก.';
+                }
+            }
+            
+            // Update progress bar
+            var progressBar = document.getElementById('targetProgressBar');
+            var progressText = document.getElementById('targetProgressText');
+            
+            if (progressBar) {
+                // Reset and update width
+                progressBar.style.cssText = '';
+                progressBar.offsetHeight; // Force reflow
+                progressBar.style.cssText = 'width: ' + progressPercent + '% !important;';
+                
+                // Update color based on target
+                if (isOverTarget) {
+                    progressBar.classList.add('over-target');
+                } else {
+                    progressBar.classList.remove('over-target');
+                }
+            }
+            
+            if (progressText) {
+                progressText.innerHTML = Math.round(progressPercent) + '%';
+            }
+            
+            // Update status text
+            var statusEl = document.getElementById('targetStatus');
+            if (statusEl) {
+                if (isOverTarget) {
+                    statusEl.innerHTML = '🔴 เกินเป้าหมาย';
+                    statusEl.style.color = '#ef5350';
+                } else {
+                    statusEl.innerHTML = '🟢 อยู่ในเกณฑ์ดี';
+                    statusEl.style.color = '#66bb6a';
+                }
+            }
+        }
+        
+        function updateComparisons() {
+            // Card 1: Total Weight YTD
+            var currentTotal = parseFloat(document.getElementById('totalWeight').textContent.replace(/,/g, '')) || 0;
+            var lastYearTotal = parseFloat(document.getElementById('lastYearTotal').textContent.replace(/,/g, '')) || 0;
+            var diffTotal = currentTotal - lastYearTotal;
+            var percentTotal = lastYearTotal > 0 ? Math.abs((diffTotal / lastYearTotal * 100)) : 0;
+            
+            var badge1 = document.getElementById('ytdBadge');
+            if (badge1) {
+                badge1.classList.remove('positive', 'negative', 'neutral');
+                if (diffTotal > 0) {
+                    badge1.classList.add('negative');
+                    badge1.textContent = '+' + Math.abs(diffTotal).toLocaleString('en-US', {maximumFractionDigits: 0}) + ' กก. (+' + percentTotal.toFixed(1) + '%)';
+                } else if (diffTotal < 0) {
+                    badge1.classList.add('positive');
+                    badge1.textContent = '-' + Math.abs(diffTotal).toLocaleString('en-US', {maximumFractionDigits: 0}) + ' กก. (-' + percentTotal.toFixed(1) + '%)';
+                } else {
+                    badge1.classList.add('neutral');
+                    badge1.textContent = '0 กก. (0%)';
+                }
+            }
+            
+            // Update progress bar for Card 1
+            var progressPercent1 = lastYearTotal > 0 ? (currentTotal / lastYearTotal) * 100 : 0;
+            progressPercent1 = Math.min(progressPercent1, 100); // Cap at 100%
+            
+            var progressBar1 = document.getElementById('ytdProgressBar');
+            var progressText1 = document.getElementById('ytdProgressText');
+            
+            if (progressBar1) {
+                progressBar1.style.cssText = '';
+                progressBar1.offsetHeight; // Force reflow
+                progressBar1.style.cssText = 'width: ' + progressPercent1 + '% !important;';
+                
+                // Update color: green if decreased, red if increased
+                if (diffTotal > 0) {
+                    progressBar1.classList.add('over-target');
+                } else {
+                    progressBar1.classList.remove('over-target');
+                }
+            }
+            
+            if (progressText1) {
+                progressText1.innerHTML = Math.round(progressPercent1) + '%';
+            }
+            
+            // Card 2: Monthly Average
+            var currentAvg = parseFloat(document.getElementById('avgWeight').textContent.replace(/,/g, '')) || 0;
+            var lastYearAvg = parseFloat(document.getElementById('lastYearAvg').textContent.replace(/,/g, '')) || 0;
+            var diffAvg = currentAvg - lastYearAvg;
+            var percentAvg = lastYearAvg > 0 ? Math.abs((diffAvg / lastYearAvg * 100)) : 0;
+            
+            var badge2 = document.getElementById('avgBadge');
+            badge2.classList.remove('positive', 'negative', 'neutral');
+            if (diffAvg > 0) {
+                badge2.classList.add('negative');
+                badge2.textContent = '+' + Math.abs(diffAvg).toLocaleString('en-US', {maximumFractionDigits: 0}) + ' กก. (+' + percentAvg.toFixed(1) + '%)';
+            } else if (diffAvg < 0) {
+                badge2.classList.add('positive');
+                badge2.textContent = '-' + Math.abs(diffAvg).toLocaleString('en-US', {maximumFractionDigits: 0}) + ' กก. (-' + percentAvg.toFixed(1) + '%)';
+            } else {
+                badge2.classList.add('neutral');
+                badge2.textContent = '0 กก. (0%)';
+            }
+            
+            // Card 3: Total Collections
+            var currentCollections = parseFloat(document.getElementById('totalCollections').textContent.replace(/,/g, '')) || 0;
+            var lastYearCollections = parseFloat(document.querySelectorAll('.kpi-card')[2].querySelector('.comparison-value').textContent.replace(/,/g, '')) || 0;
+            var diffCollections = currentCollections - lastYearCollections;
+            var percentCollections = lastYearCollections > 0 ? Math.abs((diffCollections / lastYearCollections * 100)) : 0;
+            
+            var badge3 = document.querySelectorAll('.kpi-card')[2].querySelector('.badge');
+            badge3.classList.remove('positive', 'negative', 'neutral');
+            if (diffCollections > 0) {
+                badge3.classList.add('negative');
+                badge3.textContent = '+' + Math.abs(diffCollections).toLocaleString('en-US', {maximumFractionDigits: 0}) + ' ครั้ง (+' + percentCollections.toFixed(1) + '%)';
+            } else if (diffCollections < 0) {
+                badge3.classList.add('positive');
+                badge3.textContent = '-' + Math.abs(diffCollections).toLocaleString('en-US', {maximumFractionDigits: 0}) + ' ครั้ง (-' + percentCollections.toFixed(1) + '%)';
+            } else {
+                badge3.classList.add('neutral');
+                badge3.textContent = '0 ครั้ง (0%)';
+            }
+        }
+
+
+
+        function setFontSize(size) {
+            var body = document.body;
+            body.classList.remove('font-small', 'font-medium', 'font-large');
+            body.classList.add('font-' + size);
+            
+            var buttons = document.querySelectorAll('.font-btn');
+            buttons.forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            localStorage.setItem('dashboardFontSize', size);
+        }
+        
+        function loadFontSize() {
+            var savedSize = localStorage.getItem('dashboardFontSize') || 'medium';
+            document.body.classList.add('font-' + savedSize);
+            
+            var buttons = document.querySelectorAll('.font-btn');
+            buttons.forEach(function(btn, index) {
+                if ((savedSize === 'small' && index === 0) ||
+                    (savedSize === 'medium' && index === 1) ||
+                    (savedSize === 'large' && index === 2)) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function resetLabelPositions() {
+            localStorage.removeItem('cumulativeLabelPositions');
+            labelPositions = {};
+            updateChart();
+        }
+
+        function addWasteRow() {
+            var tbody = document.getElementById('wasteTableBody');
+            var newRow = tbody.insertRow();
+            newRow.innerHTML = '<td><span contenteditable="true" oninput="calculateWasteImpact()">ประเภทใหม่</span></td>' +
+                '<td><span contenteditable="true" oninput="calculateWasteImpact()">0</span></td>' +
+                '<td><span contenteditable="true" oninput="calculateWasteImpact()">0</span></td>' +
+                '<td><span class="cfo-value" contenteditable="true" oninput="calculateWasteImpact()">0.0</span></td>' +
+                '<td><span contenteditable="true">-</span></td>' +
+                '<td><button class="btn-delete" onclick="deleteWasteRow(this)">ลบ</button></td>';
+            
+            // เพิ่ม event listeners สำหรับ auto-save
+            newRow.querySelectorAll('[contenteditable="true"]').forEach(function(element) {
+                element.addEventListener('blur', function() {
+                    saveAllData();
+                });
+            });
+            
+            saveAllData();
+        }
+
+        function deleteWasteRow(btn) {
+            if (confirm('ต้องการลบรายการนี้หรือไม่?')) {
+                btn.parentNode.parentNode.remove();
+                calculateWasteImpact();
+                saveAllData();
+            }
+        }
+
+        function calculateWasteImpact() {
+            var tbody = document.getElementById('wasteTableBody');
+            var rows = tbody.querySelectorAll('tr');
+            var totalWeight = 0;
+            var totalValue = 0;
+            var totalCFO = 0;
+            
+            rows.forEach(function(row) {
+                var cells = row.querySelectorAll('td');
+                if (cells.length >= 4) {
+                    var weight = parseFloat(cells[1].textContent.trim()) || 0;
+                    var value = parseFloat(cells[2].textContent.trim()) || 0;
+                    // อ่านค่า CFO จาก cell โดยตรง ไม่คำนวณทับ
+                    var cfo = parseFloat(cells[3].textContent.trim()) || 0;
+                    totalWeight += weight;
+                    totalValue += value;
+                    totalCFO += cfo;
+                }
+            });
+            
+            document.getElementById('carbonReduction').textContent = totalCFO.toFixed(0);
+            document.getElementById('engagementValue').textContent = totalValue.toFixed(0);
+            document.getElementById('treeEquivalent').textContent = Math.round(totalCFO / 20);
+            
+            // เซฟข้อมูลอัตโนมัติ
+            saveAllData();
+        }
+
+        // ฟังก์ชันเซฟข้อมูลทั้งหมด
+        function saveAllData() {
+            var data = {
+                // KPI Values
+                totalWeight: document.getElementById('totalWeight')?.textContent || '',
+                avgWeight: document.getElementById('avgWeight')?.textContent || '',
+                totalCollections: document.getElementById('totalCollections')?.textContent || '',
+                
+                // Comparison Values
+                lastYearTotal: document.getElementById('lastYearTotal')?.textContent || '',
+                lastYearAvg: document.getElementById('lastYearAvg')?.textContent || '',
+                
+                // Target Value
+                targetWasteLimit: document.getElementById('targetWasteLimit')?.textContent || '',
+                
+                // Impact Values
+                carbonReduction: document.getElementById('carbonReduction')?.textContent || '',
+                engagementValue: document.getElementById('engagementValue')?.textContent || '',
+                
+                // Waste Table Data
+                wasteTableData: []
+            };
+            
+            // เก็บข้อมูลจากตารางของเสีย
+            var tbody = document.getElementById('wasteTableBody');
+            if (tbody) {
+                var rows = tbody.querySelectorAll('tr');
+                rows.forEach(function(row) {
+                    var cells = row.querySelectorAll('td');
+                    if (cells.length >= 5) {
+                        data.wasteTableData.push({
+                            type: cells[0].textContent.trim(),
+                            weight: cells[1].textContent.trim(),
+                            value: cells[2].textContent.trim(),
+                            cfo: cells[3].textContent.trim(),
+                            note: cells[4].textContent.trim()
+                        });
+                    }
+                });
+            }
+            
+            localStorage.setItem('dashboardData', JSON.stringify(data));
+        }
+        
+        // ฟังก์ชันโหลดข้อมูลทั้งหมด
+        function loadAllData() {
+            var savedData = localStorage.getItem('dashboardData');
+            if (!savedData) return;
+            
+            try {
+                var data = JSON.parse(savedData);
+                
+                // โหลด KPI Values
+                if (data.totalWeight && document.getElementById('totalWeight')) {
+                    document.getElementById('totalWeight').textContent = data.totalWeight;
+                }
+                if (data.avgWeight && document.getElementById('avgWeight')) {
+                    document.getElementById('avgWeight').textContent = data.avgWeight;
+                }
+                if (data.totalCollections && document.getElementById('totalCollections')) {
+                    document.getElementById('totalCollections').textContent = data.totalCollections;
+                }
+                
+                // โหลด Comparison Values
+                if (data.lastYearTotal && document.getElementById('lastYearTotal')) {
+                    document.getElementById('lastYearTotal').textContent = data.lastYearTotal;
+                }
+                if (data.lastYearAvg && document.getElementById('lastYearAvg')) {
+                    document.getElementById('lastYearAvg').textContent = data.lastYearAvg;
+                }
+                
+                // โหลด Target Value
+                if (data.targetWasteLimit && document.getElementById('targetWasteLimit')) {
+                    document.getElementById('targetWasteLimit').textContent = data.targetWasteLimit;
+                }
+                
+                // โหลด Impact Values
+                if (data.carbonReduction && document.getElementById('carbonReduction')) {
+                    document.getElementById('carbonReduction').textContent = data.carbonReduction;
+                }
+                if (data.engagementValue && document.getElementById('engagementValue')) {
+                    document.getElementById('engagementValue').textContent = data.engagementValue;
+                }
+                
+                // โหลด Waste Table Data
+                if (data.wasteTableData && data.wasteTableData.length > 0) {
+                    var tbody = document.getElementById('wasteTableBody');
+                    if (tbody) {
+                        tbody.innerHTML = '';
+                        data.wasteTableData.forEach(function(item) {
+                            var newRow = tbody.insertRow();
+                            newRow.innerHTML = '<td><span contenteditable="true" oninput="calculateWasteImpact()">' + item.type + '</span></td>' +
+                                '<td><span contenteditable="true" oninput="calculateWasteImpact()">' + item.weight + '</span></td>' +
+                                '<td><span contenteditable="true" oninput="calculateWasteImpact()">' + item.value + '</span></td>' +
+                                '<td><span class="cfo-value" contenteditable="true" oninput="calculateWasteImpact()">' + item.cfo + '</span></td>' +
+                                '<td><span contenteditable="true">' + item.note + '</span></td>' +
+                                '<td><button class="btn-delete" onclick="deleteWasteRow(this)">ลบ</button></td>';
+                            
+                            // เพิ่ม event listeners สำหรับ auto-save
+                            newRow.querySelectorAll('[contenteditable="true"]').forEach(function(element) {
+                                element.addEventListener('blur', function() {
+                                    saveAllData();
+                                });
+                            });
+                        });
+                    }
+                }
+                
+                // อัปเดตการคำนวณ
+                updateComparisons();
+                updateTargetCard();
+                
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+        }
+
+        window.addEventListener('load', function() {
+            var saved = localStorage.getItem('weeklyDataStore');
+            if (saved) {
+                try { weeklyDataStore = JSON.parse(saved); } catch (e) {}
+            }
+            generateWeeklyTable();
+            updateChart();
+            
+            // โหลดข้อมูลที่เซฟไว้
+            loadAllData();
+            
+            calculateWasteImpact();
+            loadFontSize();
+            makeSectionTitleDraggable();
+            renderTemplateList();
+            
+            // เพิ่ม auto-save เมื่อแก้ไขข้อความที่ contenteditable
+            document.querySelectorAll('[contenteditable="true"]').forEach(function(element) {
+                element.addEventListener('blur', function() {
+                    saveAllData();
+                });
+            });
+            
+            // Add event listeners for comparison-value fields to auto-recalculate
+            var comparisonValues = document.querySelectorAll('.comparison-value');
+            comparisonValues.forEach(function(element) {
+                element.addEventListener('blur', function() {
+                    // Format with comma if needed
+                    var value = parseFloat(this.textContent.replace(/,/g, ''));
+                    if (!isNaN(value)) {
+                        this.textContent = value.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    }
+                    updateComparisons();
+                    saveAllData();
+                });
+                element.addEventListener('input', function() {
+                    // Remove non-numeric characters except decimal point
+                    this.textContent = this.textContent.replace(/[^\d.]/g, '');
+                });
+            });
+            
+            // Add listeners for current values to trigger comparison updates
+            var totalWeight = document.getElementById('totalWeight');
+            if (totalWeight) {
+                totalWeight.addEventListener('blur', function() {
+                    var value = parseFloat(this.textContent.replace(/,/g, ''));
+                    if (!isNaN(value)) {
+                        this.textContent = value.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    }
+                    updateTargetCard();
+                    updateComparisons();
+                    saveAllData();
+                });
+                totalWeight.addEventListener('input', function() {
+                    this.textContent = this.textContent.replace(/[^\d.]/g, '');
+                });
+            }
+            
+            var avgWeight = document.getElementById('avgWeight');
+            if (avgWeight) {
+                avgWeight.addEventListener('blur', function() {
+                    var value = parseFloat(this.textContent.replace(/,/g, ''));
+                    if (!isNaN(value)) {
+                        this.textContent = value.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    }
+                    updateComparisons();
+                    saveAllData();
+                });
+                avgWeight.addEventListener('input', function() {
+                    this.textContent = this.textContent.replace(/[^\d.]/g, '');
+                });
+            }
+            
+            var totalCollections = document.getElementById('totalCollections');
+            if (totalCollections) {
+                totalCollections.addEventListener('blur', function() {
+                    var value = parseFloat(this.textContent.replace(/,/g, ''));
+                    if (!isNaN(value)) {
+                        this.textContent = value.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    }
+                    updateComparisons();
+                    saveAllData();
+                });
+                totalCollections.addEventListener('input', function() {
+                    this.textContent = this.textContent.replace(/[^\d]/g, '');
+                });
+            }
+            
+            // Add listener for lastYearTotal (Card 1 comparison value)
+            var lastYearTotal = document.getElementById('lastYearTotal');
+            if (lastYearTotal) {
+                lastYearTotal.addEventListener('blur', function() {
+                    var value = parseFloat(this.textContent.replace(/,/g, ''));
+                    if (!isNaN(value)) {
+                        this.textContent = value.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    }
+                    updateComparisons();
+                    saveAllData();
+                });
+                lastYearTotal.addEventListener('input', function() {
+                    this.textContent = this.textContent.replace(/[^\d.]/g, '');
+                });
+            }
+            
+            // Add listener for lastYearAvg
+            var lastYearAvg = document.getElementById('lastYearAvg');
+            if (lastYearAvg) {
+                lastYearAvg.addEventListener('blur', function() {
+                    // Format with comma if needed
+                    var value = parseFloat(this.textContent.replace(/,/g, ''));
+                    if (!isNaN(value)) {
+                        this.textContent = value.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    }
+                    updateComparisons();
+                    saveAllData();
+                });
+                lastYearAvg.addEventListener('input', function() {
+                    this.textContent = this.textContent.replace(/[^\d.]/g, '');
+                });
+            }
+            
+            // Add listener for target waste limit value (editable)
+            var targetWasteLimitEl = document.getElementById('targetWasteLimit');
+            if (targetWasteLimitEl) {
+                targetWasteLimitEl.addEventListener('blur', function() {
+                    var value = parseFloat(this.textContent.replace(/,/g, ''));
+                    if (!isNaN(value)) {
+                        this.textContent = value.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    }
+                    updateTargetCard();
+                    saveAllData();
+                });
+                targetWasteLimitEl.addEventListener('input', function() {
+                    this.textContent = this.textContent.replace(/[^\d.]/g, '');
+                });
+            }
+        });
+
+        // Export Dashboard as Image Function
+        async function exportDashboardImage() {
+            const exportArea = document.getElementById('dashboard-export');
+            const button = document.getElementById('exportDashboardBtn');
+            
+            if (!exportArea) {
+                alert('Dashboard export area not found!');
+                return;
+            }
+            
+            // Disable button and show loading state
+            button.disabled = true;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<span style="font-size: 20px;">⏳</span><span>Exporting...</span>';
+            
+            try {
+                // Don't show tooltip during export for cleaner image
+                
+                // Small delay to ensure everything is rendered properly
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                // Capture the dashboard export area with html2canvas
+                const canvas = await html2canvas(exportArea, {
+                    scale: 3,                    // High resolution (3x for ultra sharp quality)
+                    backgroundColor: '#ffffff',  // White background
+                    useCORS: true,               // Allow cross-origin images
+                    logging: false,              // Disable console logs
+                    letterRendering: 1,          // Better text rendering
+                    allowTaint: false,           // Better compatibility
+                    imageTimeout: 0,             // No timeout for images
+                    width: 2800,                 // Extra wide for easy cropping
+                    windowWidth: 2800,           // Set window width
+                    windowHeight: exportArea.scrollHeight,
+                    onclone: function(clonedDoc) {
+                        // Ensure all text stays in single line
+                        const textElements = clonedDoc.querySelectorAll('.kpi-value, .impact-value, .kpi-title, .kpi-comparison span');
+                        textElements.forEach(el => {
+                            el.style.whiteSpace = 'nowrap';
+                            el.style.display = 'inline-block';
+                        });
+                        
+                        // Hide label hint section
+                        const labelHint = clonedDoc.querySelector('.label-hint-section');
+                        if (labelHint) {
+                            labelHint.style.display = 'none';
+                        }
+                        
+                        // Reset section title position for clean export
+                        const sectionTitle = clonedDoc.querySelector('.section-title');
+                        if (sectionTitle) {
+                            sectionTitle.style.transform = 'translate(0px, 0px)';
+                        }
+                    }
+                });
+                
+                // Convert canvas to blob and trigger download
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'waste-dashboard-summary.png';
+                    
+                    // Trigger download
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // Cleanup
+                    URL.revokeObjectURL(url);
+                    
+                    // Reset button
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }, 'image/png', 1.0); // Maximum quality
+                
+            } catch (error) {
+                console.error('Export failed:', error);
+                alert('Failed to export dashboard. Please try again.\nError: ' + error.message);
+                
+                // Reset button
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+
+        // Make Section Title Draggable
+        function makeSectionTitleDraggable() {
+            const sectionTitle = document.querySelector('.section-title');
+            if (!sectionTitle) return;
+            
+            let isDragging = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+            let xOffset = 0;
+            let yOffset = 0;
+            
+            // Load saved position
+            const savedPosition = localStorage.getItem('sectionTitlePosition');
+            if (savedPosition) {
+                const pos = JSON.parse(savedPosition);
+                xOffset = pos.x;
+                yOffset = pos.y;
+                sectionTitle.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+            }
+            
+            sectionTitle.addEventListener('mousedown', dragStart);
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', dragEnd);
+            
+            function dragStart(e) {
+                initialX = e.clientX - xOffset;
+                initialY = e.clientY - yOffset;
+                
+                if (e.target === sectionTitle) {
+                    isDragging = true;
+                }
+            }
+            
+            function drag(e) {
+                if (isDragging) {
+                    e.preventDefault();
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+                    xOffset = currentX;
+                    yOffset = currentY;
+                    
+                    sectionTitle.style.transform = `translate(${currentX}px, ${currentY}px)`;
+                }
+            }
+            
+            function dragEnd(e) {
+                if (isDragging) {
+                    initialX = currentX;
+                    initialY = currentY;
+                    isDragging = false;
+                    
+                    // Save position to localStorage
+                    localStorage.setItem('sectionTitlePosition', JSON.stringify({
+                        x: xOffset,
+                        y: yOffset
+                    }));
+                }
+            }
+        }
+        
+        // Reset section title position
+        function resetSectionTitlePosition() {
+            const sectionTitle = document.querySelector('.section-title');
+            if (sectionTitle) {
+                sectionTitle.style.transform = 'translate(0px, 0px)';
+                localStorage.removeItem('sectionTitlePosition');
+            }
+        }
+
+        // ==================== TEMPLATE MANAGER ====================
+        var TEMPLATE_STORAGE_KEY = 'dashboardTemplates';
+
+        function getAllTemplates() {
+            try {
+                return JSON.parse(localStorage.getItem(TEMPLATE_STORAGE_KEY) || '[]');
+            } catch(e) { return []; }
+        }
+
+        function captureFullState() {
+            // Capture all contenteditable text in the dashboard
+            var editableContents = [];
+            document.querySelectorAll('[contenteditable="true"]').forEach(function(el, i) {
+                editableContents.push({ index: i, text: el.innerHTML });
+            });
+
+            // Capture waste table
+            var wasteTableData = [];
+            var tbody = document.getElementById('wasteTableBody');
+            if (tbody) {
+                tbody.querySelectorAll('tr').forEach(function(row) {
+                    var cells = row.querySelectorAll('td');
+                    if (cells.length >= 5) {
+                        wasteTableData.push({
+                            type: cells[0].textContent.trim(),
+                            weight: cells[1].textContent.trim(),
+                            value: cells[2].textContent.trim(),
+                            cfo: cells[3].textContent.trim(),
+                            note: cells[4].textContent.trim()
+                        });
+                    }
+                });
+            }
+
+            return {
+                editableContents: editableContents,
+                weeklyDataStore: JSON.parse(JSON.stringify(weeklyDataStore)),
+                wasteTableData: wasteTableData,
+                fontSizeClass: ['font-small','font-medium','font-large'].find(function(c){ return document.body.classList.contains(c); }) || 'font-medium',
+                savedAt: new Date().toLocaleString('th-TH')
+            };
+        }
+
+        function applyFullState(state) {
+            // Restore editable contents
+            if (state.editableContents) {
+                var editables = document.querySelectorAll('[contenteditable="true"]');
+                state.editableContents.forEach(function(item) {
+                    if (editables[item.index]) {
+                        editables[item.index].innerHTML = item.text;
+                    }
+                });
+            }
+
+            // Restore weekly data
+            if (state.weeklyDataStore) {
+                weeklyDataStore = state.weeklyDataStore;
+                generateWeeklyTable();
+            }
+
+            // Restore waste table
+            if (state.wasteTableData && state.wasteTableData.length > 0) {
+                var tbody = document.getElementById('wasteTableBody');
+                if (tbody) {
+                    tbody.innerHTML = '';
+                    state.wasteTableData.forEach(function(item) {
+                        var newRow = tbody.insertRow();
+                        newRow.innerHTML = '<td><span contenteditable="true" oninput="calculateWasteImpact()">' + item.type + '</span></td>' +
+                            '<td><span contenteditable="true" oninput="calculateWasteImpact()">' + item.weight + '</span></td>' +
+                            '<td><span contenteditable="true" oninput="calculateWasteImpact()">' + item.value + '</span></td>' +
+                            '<td><span class="cfo-value" contenteditable="true" oninput="calculateWasteImpact()">' + item.cfo + '</span></td>' +
+                            '<td><span contenteditable="true">' + item.note + '</span></td>' +
+                            '<td><button class="btn-delete" onclick="deleteWasteRow(this)">ลบ</button></td>';
+                    });
+                }
+            }
+
+            // Restore font size
+            if (state.fontSizeClass) {
+                document.body.classList.remove('font-small','font-medium','font-large');
+                document.body.classList.add(state.fontSizeClass);
+            }
+
+            updateChart();
+            calculateWasteImpact();
+            updateComparisons();
+            updateTargetCard();
+        }
+
+        function saveTemplate() {
+            var nameInput = document.getElementById('templateNameInput');
+            var name = nameInput.value.trim();
+            if (!name) {
+                nameInput.focus();
+                nameInput.style.borderColor = '#ef5350';
+                setTimeout(function(){ nameInput.style.borderColor = '#f9a825'; }, 1500);
+                showToast('⚠️ กรุณาตั้งชื่อเทมเพลตก่อนบันทึก', '#ef5350');
+                return;
+            }
+
+            var templates = getAllTemplates();
+            var existing = templates.findIndex(function(t){ return t.name === name; });
+            var state = captureFullState();
+
+            var tpl = { name: name, savedAt: state.savedAt, state: state };
+
+            if (existing >= 0) {
+                if (!confirm('มีเทมเพลตชื่อ "' + name + '" อยู่แล้ว ต้องการเขียนทับหรือไม่?')) return;
+                templates[existing] = tpl;
+            } else {
+                templates.push(tpl);
+            }
+
+            localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(templates));
+            nameInput.value = '';
+            renderTemplateList();
+            showToast('✅ บันทึกเทมเพลต "' + name + '" สำเร็จ!');
+        }
+
+        function loadTemplate(idx) {
+            var templates = getAllTemplates();
+            var tpl = templates[idx];
+            if (!tpl) { showToast('ไม่พบเทมเพลต', '#ef5350'); return; }
+            if (!confirm('โหลดเทมเพลต "' + tpl.name + '" ? ข้อมูลปัจจุบันจะถูกแทนที่')) return;
+            applyFullState(tpl.state);
+            showToast('📂 โหลดเทมเพลต "' + tpl.name + '" สำเร็จ!');
+        }
+
+        function deleteTemplate(idx) {
+            var templates = getAllTemplates();
+            var tpl = templates[idx];
+            if (!tpl) return;
+            if (!confirm('ลบเทมเพลต "' + tpl.name + '" หรือไม่?')) return;
+            templates.splice(idx, 1);
+            localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(templates));
+            renderTemplateList();
+            showToast('🗑️ ลบเทมเพลต "' + tpl.name + '" แล้ว', '#757575');
+        }
+
+        function renderTemplateList() {
+            var list = document.getElementById('templateList');
+            if (!list) return;
+            var templates = getAllTemplates();
+            if (templates.length === 0) {
+                list.innerHTML = '<span class="template-empty">ยังไม่มีเทมเพลตที่บันทึกไว้</span>';
+                return;
+            }
+            list.innerHTML = '';
+            templates.forEach(function(tpl, idx) {
+                var item = document.createElement('div');
+                item.className = 'template-item';
+
+                var nameDiv = document.createElement('div');
+                var nameLabel = document.createElement('div');
+                nameLabel.className = 'template-item-name';
+                nameLabel.title = tpl.name;
+                nameLabel.textContent = '📄 ' + tpl.name;
+                var dateLabel = document.createElement('div');
+                dateLabel.className = 'template-item-date';
+                dateLabel.textContent = '🕐 ' + tpl.savedAt;
+                nameDiv.appendChild(nameLabel);
+                nameDiv.appendChild(dateLabel);
+
+                var loadBtn = document.createElement('button');
+                loadBtn.className = 'btn-load-template';
+                loadBtn.textContent = 'โหลด';
+                loadBtn.addEventListener('click', (function(i){ return function(){ loadTemplate(i); }; })(idx));
+
+                var delBtn = document.createElement('button');
+                delBtn.className = 'btn-del-template';
+                delBtn.textContent = '✕';
+                delBtn.addEventListener('click', (function(i){ return function(){ deleteTemplate(i); }; })(idx));
+
+                item.appendChild(nameDiv);
+                item.appendChild(loadBtn);
+                item.appendChild(delBtn);
+                list.appendChild(item);
+            });
+        }
+
+        var toastTimer;
+        function showToast(msg, bgColor) {
+            var toast = document.getElementById('dashboardToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'dashboardToast';
+                toast.className = 'template-toast';
+                document.body.appendChild(toast);
+            }
+            if (bgColor) toast.style.background = bgColor;
+            else toast.style.background = 'linear-gradient(135deg, #43a047 0%, #66bb6a 100%)';
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2800);
+        }
+        // ==================== END TEMPLATE MANAGER ====================
+    </script>
+</body>
+</html>
